@@ -9,7 +9,5 @@ build/
 venv/
 env/
 # results kept in repo so README numbers trace back to actual runs
-*.png
-*.gif
-*.mp4
+# Visual outputs kept in repo so README can reference them
 .DS_Store
