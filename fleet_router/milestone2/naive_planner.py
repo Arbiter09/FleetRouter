@@ -51,7 +51,12 @@ class NaivePlanner:
         pending: list[Task],
         step: int,
     ) -> list[Task]:
-        """Assign the first available task to each idle robot (FCFS order)."""
+        """
+        Assign the first available task to each idle robot (FCFS order).
+        FCFS is deliberately chosen for the baseline because it requires no
+        global knowledge: each idle robot just grabs the next task in line.
+        This is a common real-world fallback and makes a fair strawman.
+        """
         remaining: list[Task] = list(pending)
         for robot in robots:
             if robot.is_idle() and remaining:
