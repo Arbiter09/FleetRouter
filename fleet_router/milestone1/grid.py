@@ -13,6 +13,8 @@ Design decisions:
 - We expose helpers (neighbors, is_free) that the planners in later milestones
   will call rather than reaching into the grid array directly, giving us one
   place to change the movement model if needed.
+- manhattan_distance is a module-level utility so both A* implementations can
+  import it without circular dependencies.
 """
 
 from __future__ import annotations
@@ -22,6 +24,11 @@ from collections import deque
 from typing import Iterator
 
 import numpy as np
+
+
+def manhattan_distance(a: tuple[int, int], b: tuple[int, int]) -> int:
+    """Manhattan (L1) distance between two grid cells."""
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
 class Grid:
@@ -140,6 +147,18 @@ class Grid:
         generator and the robot spawner to pick random positions."""
         return [(r, c) for r in range(self.size) for c in range(self.size) if self._free[r, c]]
 
+    def n_free(self) -> int:
+        """Number of traversable cells (useful for density analysis)."""
+        return int(self._free.sum())
+
+    def n_obstacles(self) -> int:
+        """Number of obstacle cells."""
+        return self.size * self.size - self.n_free()
+
+    def obstacle_density(self) -> float:
+        """Actual fraction of cells that are obstacles."""
+        return self.n_obstacles() / (self.size * self.size)
+
     def array(self) -> np.ndarray:
         """Return a read-only view of the underlying boolean array."""
         view = self._free.view()
@@ -147,6 +166,8 @@ class Grid:
         return view
 
     def __repr__(self) -> str:
-        n_free = int(self._free.sum())
-        n_obs = self.size * self.size - n_free
-        return f"Grid(size={self.size}, free={n_free}, obstacles={n_obs})"
+        return (
+            f"Grid(size={self.size}, free={self.n_free()}, "
+            f"obstacles={self.n_obstacles()}, "
+            f"density={self.obstacle_density():.2%})"
+        )
