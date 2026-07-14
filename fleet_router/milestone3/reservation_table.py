@@ -15,6 +15,10 @@ Why this is the core data structure for cooperative pathfinding:
 
 Memory:  O(R × path_length) slots, which is O(R × N) in the worst case.
 For 40 robots on a 30×30 grid that is < 10,000 entries — negligible.
+
+Thread safety: not guaranteed.  The simulation runs single-threaded, so
+there is no concurrent modification.  If parallelised planning is added
+later, this class would need a lock or a copy-on-write strategy.
 """
 
 from __future__ import annotations
@@ -104,3 +108,11 @@ class ReservationTable:
     def occupied_at(self, t: int) -> set[tuple[int, int]]:
         """Return the set of cells reserved at time t (for debugging/visualisation)."""
         return {(r, c) for (r, c, ts), _ in self._cell_time.items() if ts == t}
+
+    def n_slots(self) -> int:
+        """Total number of reserved (cell, time) slots across all robots."""
+        return len(self._cell_time)
+
+    def robots_with_reservations(self) -> set[int]:
+        """Set of robot IDs that currently have at least one reservation."""
+        return set(self._robot_slots.keys())
